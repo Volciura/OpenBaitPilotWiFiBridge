@@ -28,7 +28,7 @@ from tkinter import filedialog, ttk
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARTS = os.path.join(getattr(sys, '_MEIPASS', HERE), 'parts')  # packed into the .exe, or next to the script
 STORE = os.path.join(os.environ.get('APPDATA', HERE), 'KoggerWiFiFlasher')
-PROJECT = 'headunit_wifi_bridge'
+PROJECT = 'openbaitpilot_wifi_bridge'
 CHIP_ESP32C3 = 5
 DESC_MAGIC = 0xABCD5432
 BAUDS = (460800, 115200)  # the fast rate first; the slow one when a cable or adapter cannot hold it

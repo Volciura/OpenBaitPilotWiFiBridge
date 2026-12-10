@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Update the Wi-Fi module over Kogger SBP exactly the way KoggerApp does it, and check the result.
 
-  python tools/sbp_update.py --port COM3 dist/test/KoggerWiFi_0.99.0.ufww  # the last check reboots: proves it confirmed
+  python tools/sbp_update.py --port COM3 dist/test/OpenBaitPilot_0.99.0.ufww  # the last check reboots: proves it confirmed
   python tools/sbp_update.py --port COM3 FILE --drop 7          # chunk 7 lost once: must recover
   python tools/sbp_update.py --port COM3 FILE --corrupt 300     # a byte flipped in chunk 300: must be refused
   python tools/sbp_update.py --port COM3 FILE --stop 50         # transfer abandoned: old image keeps running

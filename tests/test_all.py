@@ -696,15 +696,15 @@ def flasher_tests():
           'en' in marks and all(m == marks['en'] for m in marks.values()), str(sorted(marks)))
     dist = os.path.join(ROOT, 'dist')
     files = sorted(f for f in (os.listdir(dist) if os.path.isdir(dist) else [])
-                   if f.startswith('KoggerWiFi_') and f.endswith('.ufww'))
+                   if f.startswith('OpenBaitPilot_') and f.endswith('.ufww'))
     if not files:
         if not os.path.isfile(os.path.join(ROOT, 'tools', 'export_public.py')):
-            print('SKIP  flasher file checks: no KoggerWiFi_*.ufww in dist/ (put a release file there to run them)')
+            print('SKIP  flasher release-file checks: no OpenBaitPilot_*.ufww in dist/ (synthetic checks run in test_update.py)')
             return
         check('flasher: a built .ufww to check against', False, 'dist/ is empty')
         return
     data = open(os.path.join(ROOT, 'dist', files[-1]), 'rb').read()
-    want = files[-1][len('KoggerWiFi_'):-len('.ufww')]
+    want = files[-1][len('OpenBaitPilot_'):-len('.ufww')]
     check('flasher: a release file is accepted with its version', fl.inspect_image(data) == want, want)
 
     def refused(blob):
@@ -1029,6 +1029,8 @@ def profile_tests(exe):
 
 
 def main():
+    update = subprocess.run([sys.executable, os.path.join(ROOT, 'tests', 'test_update.py')])
+    check('OpenBaitPilot: update packaging and OTA host regressions', update.returncode == 0)
     py_tests()
     link_report_tests()
     flasher_tests()

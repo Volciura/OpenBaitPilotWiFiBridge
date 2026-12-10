@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Package a built firmware as an update file for KoggerApp / tools/sbp_update.py.
 
-  python tools/make_update.py                                   # from firmware/build-uart
+  python tools/make_update.py                                   # from firmware/build
   python tools/make_update.py --build firmware/build-v099 --out dist/test
 
 The file is the ESP-IDF application image unchanged (it carries its own chip id, project name,
-version and SHA-256); it is named KoggerWiFi_<version>.ufww. Before writing it the script checks what
+version and SHA-256); it is named OpenBaitPilot_<version>.ufww. Before writing it the script checks what
 the module will check, so a wrong file is caught here first. See docs/UPDATE.md.
 """
 import argparse
@@ -15,7 +15,7 @@ import struct
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PROJECT = 'headunit_wifi_bridge'
+PROJECT = 'openbaitpilot_wifi_bridge'
 CHIP_ESP32C3 = 5
 DESC_MAGIC = 0xABCD5432
 
@@ -46,7 +46,7 @@ def inspect(data):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--build', default=os.path.join(ROOT, 'firmware', 'build-uart'))
+    ap.add_argument('--build', default=os.path.join(ROOT, 'firmware', 'build'))
     ap.add_argument('--out', default=os.path.join(ROOT, 'dist'))
     a = ap.parse_args()
     src = os.path.join(a.build, PROJECT + '.bin')
@@ -56,7 +56,7 @@ def main():
     except ValueError as e:
         sys.exit('refused: %s (%s)' % (e, src))
     os.makedirs(a.out, exist_ok=True)
-    dst = os.path.join(a.out, 'KoggerWiFi_%s.ufww' % version)
+    dst = os.path.join(a.out, 'OpenBaitPilot_%s.ufww' % version)
     with open(dst, 'wb') as f:
         f.write(data)
     print('%s  %d bytes  version %s  sha256 %s' % (dst, len(data), version, hashlib.sha256(data).hexdigest()))

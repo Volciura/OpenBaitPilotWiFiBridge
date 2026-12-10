@@ -34,7 +34,7 @@ static esp_ota_handle_t s_h;
 static bool s_open;
 static uint16_t s_last;          /* last stored packet number */
 static uint32_t s_off;           /* bytes stored */
-static bool s_aborted;           /* the last transfer was abandoned: "run firmware" must not say OK */
+static bool s_aborted;           /* abandoned/failed transfer: repeated "run firmware" must not say OK */
 static uint8_t s_hdr[HDR_LEN];
 static uint32_t s_hdr_len;
 static bool s_hdr_ok;
@@ -223,6 +223,9 @@ uint8_t ota_run_request(bool *reboot)
     }
     if (s_st != ST_RECEIVING)
         return s_aborted ? SBP_RESP_ERR_RUNTIME : SBP_RESP_OK; /* a dropped transfer is not "accepted" */
+    /* Keep any finalization failure until a new ID_BOOT v0 starts a transfer. The error reply may
+     * be lost, so a repeated ID_BOOT v1 must not turn a failed update into an apparent success. */
+    s_aborted = true;
     if (!s_hdr_ok || !s_open) {
         session_close();
         return SBP_RESP_ERR_RUNTIME;
@@ -241,6 +244,7 @@ uint8_t ota_run_request(bool *reboot)
         return SBP_RESP_ERR_RUNTIME;
     }
     ESP_LOGI(TAG, "image OK (%lu bytes), next boot from %s", (unsigned long)s_off, s_part->label);
+    s_aborted = false;
     *reboot = true;
     return SBP_RESP_OK;
 }
